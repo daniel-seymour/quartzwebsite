@@ -124,6 +124,7 @@ I'm a master's student at the University of Pennsylvania studying Computer Scien
 <li><a href="https://www.protopiagroup.org" target="_blank" rel="noopener noreferrer">Protopia</a>, a student think tank I co-founded focused on researching growth and innovation in the UK</li>
 </ul>
 
+<!--
 <h3>Academic</h3>
 
 <ul>
@@ -131,6 +132,7 @@ I'm a master's student at the University of Pennsylvania studying Computer Scien
 <li><a href="https://drive.google.com/file/d/1DVJlkyY1GSEv2YhyaGx8zBj-zK1CccVg/view" target="_blank" rel="noopener noreferrer">The Relationship Between Business Dynamism and Productivity Growth in the United States</a> (<a href="https://github.com/daniel-seymour/EC334-Summative" target="_blank" rel="noopener noreferrer">Code</a>)</li>
 <li><a href="https://drive.google.com/file/d/1Us0UxpKk6Kx-kwFMp7iuO4oJg2QlqUZO/view?usp=sharing" target="_blank" rel="noopener noreferrer">Evaluate McTaggart's Argument for the Unreality of Time</a></li>
 </ul>
+-->
 
 <h3>Other</h3>
 
