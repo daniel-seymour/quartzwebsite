@@ -112,7 +112,7 @@ ul {
 
 I'm a master's student at the University of Pennsylvania studying Computer Science as a Thouron Scholar.</p>
 
-<p>I previously studied Econometrics and Mathematical Economics at the London School of Economics (LSE). Along the way, I also studied some of LSE's very specific brand of philosophy (decision theory, logic, philosophy of time). I grew up in the South West of England.</p>
+<p>I previously studied Econometrics and Mathematical Economics at the London School of Economics (LSE). I grew up in the South West of England.</p>
 
 </div>
 </div>
