@@ -1,6 +1,8 @@
 <header style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
   <div class="header-left">
-    {{ if and (not .IsHome) (or .Date .Lastmod) }}
+    {{ if .HasShortcode "quotes" }}
+    <a href="{{ .Site.Home.RelPermalink }}">← {{ .Site.Data.config.name }}</a>
+    {{ else if and (not .IsHome) (or .Date .Lastmod) }}
     <p class="meta" style="margin: 0; font-family: var(--font-body); font-size: 0.9em; opacity: 0.7;">
       {{ i18n "last_updated" }} {{ partial "date-fmt.html" .}}
     </p>
@@ -8,8 +10,5 @@
   </div>
   <div class="header-right" style="display: flex; align-items: center; gap: 1rem;">
     {{partial "darkmode.html" .}}
-    {{ if .HasShortcode "quotes" }}
-    <button id="shuffle-quotes-btn" style="padding: 0.25rem 0.6rem; font-size: 0.85rem; cursor: pointer; border-radius: 6px; border: 1px solid var(--outlinegray, #ccc); background: white; color: var(--dark, #333); box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: background 0.2s;">Shuffle</button>
-    {{ end }}
   </div>
 </header>

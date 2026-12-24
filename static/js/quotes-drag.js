@@ -1,181 +1,120 @@
-// ------------------------------------------------------------
-// Drag‑and‑drop for quote tiles
-// ------------------------------------------------------------
-document.addEventListener('DOMContentLoaded', () => {
-  const container = document.querySelector('.quotes-list');
-  if (!container) return;
+(() => {
+  const list = document.querySelector('.quotes-list');
+  const tiles = [...list.children];
+  const topics = document.querySelector('.quote-topics');
+  const tools = document.querySelector('.quote-tools');
+  const search = tools.querySelector('input');
+  const shuffle = document.querySelector('#shuffle-quotes-btn');
+  const count = document.querySelector('.quote-count');
+  const empty = document.querySelector('.quote-empty');
+  let topic = '';
 
-  // Load saved positions (or start empty)
-  const saved = JSON.parse(localStorage.getItem('quotePositions_v2') || '{}');
-
-  // Helper to get a numeric value from computed style
-  const toPx = v => parseFloat(v) || 0;
-
-  // Randomly position each tile if no saved data
-  const tiles = container.querySelectorAll('.quote-item');
-  
-  const categorySelect = document.getElementById('quote-category-select');
-  const categories = new Set();
-
-  tiles.forEach(tile => {
-    const cat = tile.dataset.category;
-    if (cat && cat !== 'uncategorized') {
-      categories.add(cat);
-    }
-    // Generate an ID for the tile if we don't have one
-    // Let's use the quote text itself as an ID for persistence
-    const pTag = tile.querySelector('p');
-    let textContent = pTag ? pTag.innerText : tile.innerText;
-    // Basic hash of the text content to use as ID
-    let hash = 0;
-    for (let i = 0; i < textContent.length; i++) {
-        hash = ((hash << 5) - hash) + textContent.charCodeAt(i);
-        hash |= 0;
-    }
-    const id = tile.dataset.id || `quote_${hash}`;
-    tile.dataset.id = id;
-
-    const rect = tile.getBoundingClientRect();
-    const parentRect = container.getBoundingClientRect();
-
-    const pos = saved[id] || {
-      x: Math.random() * Math.max(100, (parentRect.width - rect.width || 300)),
-      y: Math.random() * Math.max(100, (parentRect.height - rect.height || 500))
-    };
-    tile.style.left = `${pos.x}px`;
-    tile.style.top = `${pos.y}px`;
-
-    // ---------- drag logic ----------
-    let isDragging = false;
-    let startX, startY, offsetX, offsetY;
-
-    const onMouseDown = e => {
-      // Don't prevent default on touch start so we don't break scrolling entirely,
-      // but do it for mouse down if needed. We'll do it for mouse down only.
-      if (e.type === 'mousedown') {
-        e.preventDefault();
+  // Size each grid slot to its contents, including after font or width changes.
+  if ('ResizeObserver' in window) {
+    const gap = parseFloat(getComputedStyle(list).rowGap);
+    list.classList.add('packed');
+    const step = parseFloat(getComputedStyle(list).gridAutoRows);
+    const observer = new ResizeObserver(entries => {
+      for (const entry of entries) {
+        const height = entry.borderBoxSize?.[0]?.blockSize ?? entry.target.offsetHeight;
+        if (height) entry.target.style.gridRowEnd = 'span ' + Math.ceil((height + gap) / step);
       }
-      isDragging = true;
-      
-      const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
-      const clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
-      
-      startX = clientX;
-      startY = clientY;
-      offsetX = toPx(tile.style.left);
-      offsetY = toPx(tile.style.top);
-      tile.style.transition = 'none';
-      tile.classList.add('dragging');
-      tile.style.zIndex = 1000; // bring to front
-    };
+    });
+    tiles.forEach(tile => observer.observe(tile));
+  }
 
-    const onMouseMove = e => {
-      if (!isDragging) return;
-      
-      const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
-      const clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
-      
-      const dx = clientX - startX;
-      const dy = clientY - startY;
-      let newX = offsetX + dx;
-      let newY = offsetY + dy;
+  const normalise = text => text.toLowerCase().replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim();
+  const texts = tiles.map(tile => normalise(tile.textContent));
+  if (matchMedia('(max-width: 380px)').matches) search.placeholder = 'Search…';
 
-      // Optional: keep inside container bounds
-      const curParentRect = container.getBoundingClientRect();
-      const curRect = tile.getBoundingClientRect();
-      newX = Math.max(0, Math.min(newX, Math.max(100, curParentRect.width - curRect.width)));
-      newY = Math.max(0, Math.min(newY, Math.max(100, curParentRect.height - curRect.height)));
+  function filter() {
+    const query = normalise(search.value);
+    let matches = 0;
+    tiles.forEach((tile, i) => {
+      tile.hidden = (topic && tile.dataset.topic !== topic) || !texts[i].includes(query);
+      if (!tile.hidden) matches++;
+    });
+    for (const button of topics.children) {
+      button.setAttribute('aria-pressed', button.dataset.topic === topic);
+    }
+    count.textContent = matches + (matches === 1 ? ' quote' : ' quotes');
+    shuffle.disabled = matches < 2;
+    empty.hidden = matches !== 0;
+  }
 
-      tile.style.left = `${newX}px`;
-      tile.style.top = `${newY}px`;
-    };
+  search.addEventListener('input', filter);
+  topics.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    topic = button.dataset.topic;
+    filter();
+  });
+  empty.querySelector('button').addEventListener('click', () => {
+    topic = search.value = '';
+    filter();
+    search.focus();
+  });
+  topics.hidden = false;
+  tools.hidden = false;
+  filter();
 
-    const onMouseUp = () => {
-      if (!isDragging) return;
-      isDragging = false;
-      tile.style.transition = '';
-      tile.classList.remove('dragging');
-      tile.style.zIndex = '';
+  // Keep a custom order across visits, leaving newly added quotes at the front.
+  const key = 'quoteOrder';
+  try {
+    const order = JSON.parse(localStorage.getItem(key) || '[]');
+    const byId = new Map(tiles.map(tile => [tile.dataset.id, tile]));
+    for (const id of order) {
+      if (byId.has(id)) list.append(byId.get(id));
+    }
+  } catch { /* Storage may be unavailable. */ }
 
-      // Save final position
-      const finalPos = {
-        x: toPx(tile.style.left),
-        y: toPx(tile.style.top)
-      };
-      saved[id] = finalPos;
-      localStorage.setItem('quotePositions_v2', JSON.stringify(saved));
-    };
+  function saveOrder() {
+    try {
+      localStorage.setItem(key, JSON.stringify([...list.children].map(tile => tile.dataset.id)));
+    } catch { /* Reordering still works for this visit. */ }
+  }
 
-    tile.addEventListener('mousedown', onMouseDown);
-    tile.addEventListener('touchstart', onMouseDown, { passive: false });
-    
-    document.addEventListener('mousemove', onMouseMove);
-    document.addEventListener('touchmove', onMouseMove, { passive: false });
-    
-    document.addEventListener('mouseup', onMouseUp);
-    document.addEventListener('touchend', onMouseUp);
+  shuffle.addEventListener('click', () => {
+    const ordered = [...list.children];
+    const visible = ordered.filter(tile => !tile.hidden);
+    for (let i = visible.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [visible[i], visible[j]] = [visible[j], visible[i]];
+    }
+    if (visible[0] === ordered.find(tile => !tile.hidden)) visible.push(visible.shift());
+    let next = 0;
+    list.replaceChildren(...ordered.map(tile => tile.hidden ? tile : visible[next++]));
+    saveOrder();
   });
 
-  if (categorySelect && categories.size > 0) {
-    categorySelect.style.display = 'block';
-    const sortedCategories = Array.from(categories).sort();
-    sortedCategories.forEach(cat => {
-      const option = document.createElement('option');
-      option.value = cat;
-      option.textContent = cat.charAt(0).toUpperCase() + cat.slice(1);
-      categorySelect.appendChild(option);
+  // Swap cards on drop so even a filtered collection keeps its original slots.
+  let dragged;
+  for (const tile of tiles) {
+    tile.draggable = true;
+    tile.addEventListener('dragstart', event => {
+      if (event.target !== tile) return;
+      dragged = tile;
+      event.dataTransfer.setData('text/plain', tile.querySelector('blockquote').textContent);
+      tile.classList.add('dragging');
     });
-
-    categorySelect.addEventListener('change', (e) => {
-      const selected = e.target.value;
-      tiles.forEach(tile => {
-        if (selected === 'all' || tile.dataset.category === selected) {
-          tile.style.display = '';
-        } else {
-          tile.style.display = 'none';
-        }
-      });
+    tile.addEventListener('dragover', event => {
+      if (!dragged || tile === dragged) return;
+      event.preventDefault();
+      tile.classList.add('drop-target');
     });
-  }
-
-  // Shuffle logic
-  const shuffleBtn = document.getElementById('shuffle-quotes-btn');
-  if (shuffleBtn) {
-    shuffleBtn.addEventListener('click', () => {
-      const parentRect = container.getBoundingClientRect();
-      tiles.forEach(tile => {
-        if (tile.style.display === 'none') return;
-        const id = tile.dataset.id;
-        // Use offsetWidth/offsetHeight in case bounding client rect is mid-transition
-        const rectWidth = tile.offsetWidth || 260; 
-        const rectHeight = tile.offsetHeight || 150;
-        
-        const rot = (Math.random() - 0.5) * 20; // smaller random rotation
-        
-        tile.style.transition = 'all 0.3s ease-out';
-        
-        const newX = Math.random() * Math.max(100, (parentRect.width - rectWidth));
-        const newY = Math.random() * Math.max(100, (parentRect.height - rectHeight));
-        
-        tile.style.left = `${newX}px`;
-        tile.style.top = `${newY}px`;
-        tile.style.transform = `rotate(${rot}deg)`;
-        
-        saved[id] = { x: newX, y: newY };
-        
-        setTimeout(() => {
-          tile.style.transition = 'all 0.3s ease-in-out';
-          tile.style.transform = 'rotate(0deg)';
-        }, 300);
-        
-        setTimeout(() => {
-          if (!tile.classList.contains('dragging')) {
-            tile.style.transition = '';
-            tile.style.transform = '';
-          }
-        }, 600);
-      });
-      localStorage.setItem('quotePositions_v2', JSON.stringify(saved));
+    tile.addEventListener('dragleave', () => tile.classList.remove('drop-target'));
+    tile.addEventListener('drop', event => {
+      if (!dragged || tile === dragged) return;
+      event.preventDefault();
+      const marker = document.createComment('swap');
+      dragged.replaceWith(marker);
+      tile.replaceWith(dragged);
+      marker.replaceWith(tile);
+      saveOrder();
+    });
+    tile.addEventListener('dragend', () => {
+      dragged = null;
+      tiles.forEach(item => item.classList.remove('dragging', 'drop-target'));
     });
   }
-});
+})();

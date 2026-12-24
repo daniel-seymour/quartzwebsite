@@ -1,0 +1,218 @@
+// The title is supplied by the site's single-page template.
+.singlePage:has(.quotes-list) {
+  max-width: 1120px;
+  margin: auto;
+  padding: 1.5rem clamp(1rem, 4vw, 3rem) 4rem;
+  color: var(--dark);
+  font-family: var(--font-body);
+  --ink: #203e47;
+  --paper: #fffefa;
+  --serif: Georgia, "Times New Roman", serif;
+
+  header { margin: 0 0 2.5rem; }
+  .darkmode { min-width: 0; }
+  .darkmode svg { margin-left: -9px; }
+  .header-left a { color: var(--ink); }
+
+  article {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+    > h1 {
+      font: 500 clamp(3rem, 6vw, 4.5rem)/1 var(--serif);
+      letter-spacing: -0.055em;
+      color: var(--ink);
+      margin: 0;
+    }
+    > .meta, > .tags, [hidden] { display: none; }
+  }
+
+  @at-root :where(.quote-tools, .quote-topics, .quote-empty) :is(button, input) {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+  button { cursor: pointer; font-weight: 600; }
+  button:focus-visible, .quote-search:focus-within {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+  [data-topic] { --accent: #3a685c; }
+  [data-topic="dance"] { --accent: #af444d; }
+  [data-topic="health"] { --accent: #427042; }
+  [data-topic="learning"] { --accent: #33578e; }
+  [data-topic="life"] { --accent: #98601b; }
+  [data-topic="philosophy"] { --accent: #725186; }
+  [data-topic="productivity"] { --accent: #186f71; }
+  [data-topic="sport"] { --accent: #a14b25; }
+  [data-topic="work"] { --accent: #465a7c; }
+}
+
+[saved-theme="dark"] .singlePage:has(.quotes-list) {
+  --ink: #e6efef;
+  --paper: #25272a;
+  [data-topic] { --tone: color-mix(in srgb, var(--accent) 50%, white); }
+  input { color-scheme: dark; }
+}
+
+.quote-count {
+  grid-area: 1 / 2;
+  margin-left: 1.25rem;
+  color: var(--gray);
+}
+
+.quote-tools {
+  grid-area: 1 / 3;
+  align-self: center;
+  display: flex;
+  gap: 0.75rem;
+
+  .quote-search, button {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0 1rem;
+    border-radius: 0.5rem;
+    min-height: 2.8rem;
+  }
+  .quote-search {
+    background: var(--paper);
+    border: 1px solid var(--outlinegray);
+    color: var(--gray);
+    min-width: 0;
+    flex: 1;
+  }
+  input {
+    outline: none;
+    min-width: 0;
+    width: 14rem;
+    padding: 0;
+    &::placeholder { color: inherit; opacity: 0.85; }
+  }
+  button {
+    background: var(--ink);
+    color: var(--paper);
+    &:hover { opacity: 0.9; }
+    &:disabled { opacity: 0.45; cursor: default; }
+  }
+  svg {
+    flex: none;
+    width: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.quote-topics {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  margin-top: 2rem;
+  button {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    border-radius: 2rem;
+    min-height: 2.35rem;
+    padding: 0 0.85rem;
+    color: var(--gray);
+    &:not([data-topic=""])::before {
+      content: "";
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background: var(--tone, var(--accent));
+    }
+    &:hover { background: var(--lightgray); }
+    &[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+      &::before { background: currentColor; }
+    }
+  }
+}
+
+.quote-empty {
+  grid-column: 1 / -1;
+  padding: 3rem 0;
+  text-align: center;
+  button { text-decoration: underline; }
+}
+
+.quotes-list {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+  margin-top: 1.5rem;
+  &.packed {
+    grid-auto-rows: 4px;
+    row-gap: 0;
+  }
+}
+
+.quote-item {
+  margin: 0;
+  padding: 1.5rem 1.65rem 1.85rem;
+  background: var(--paper);
+  background: color-mix(in srgb, var(--accent) 6%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  border-radius: 0.65rem;
+  overflow-wrap: anywhere;
+  &[draggable="true"] { cursor: grab; }
+  &.dragging { opacity: 0.45; }
+  &.drop-target { outline: 2px dashed var(--tone, var(--accent)); }
+
+  .quote-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    color: var(--tone, var(--accent));
+    font: 600 0.7rem/1.5 var(--font-header);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    span { font: bold 3.4rem/0.84 var(--serif); height: 2.2rem; }
+  }
+  blockquote {
+    margin: 0;
+    border: 0;
+    padding: 0;
+    font: 1.6rem/1.32 var(--serif);
+    letter-spacing: -0.015em;
+    white-space: pre-line;
+    text-wrap: pretty;
+    &.long-quote { font-size: 1.2rem; line-height: 1.5; }
+  }
+  figcaption {
+    margin-top: 1.15rem;
+    font-size: 0.95rem;
+    color: var(--gray);
+    a { color: inherit; text-decoration: underline; }
+  }
+}
+
+@media (max-width: 940px) {
+  .quotes-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quote-topics { column-gap: 0.1rem; }
+  .quote-topics button { padding: 0 0.6rem; }
+}
+
+@media (max-width: 760px) {
+  .singlePage:has(.quotes-list) header { margin-bottom: 1.3rem; }
+  .quote-tools { grid-area: 2 / 1 / 3 / -1; margin-top: 1.4rem; gap: 0.5rem; }
+  .quote-tools .quote-search, .quote-tools button { padding: 0 0.7rem; }
+  .quote-tools input { width: 100%; }
+  .quote-topics { margin-top: 1rem; font-size: 0.9rem; gap: 0.15rem 0; }
+  .quote-topics button { padding: 0 0.5rem; gap: 0.32rem; }
+  .quotes-list { margin-top: 1rem; }
+}
+
+@media (max-width: 620px) {
+  .quotes-list { grid-template-columns: minmax(0, 1fr); }
+}
