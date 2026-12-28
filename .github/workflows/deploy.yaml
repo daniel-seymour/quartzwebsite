@@ -40,6 +40,14 @@ jobs:
       - name: Build site
         run: hugo --minify
 
+      - name: Serve direct links to the Common Room
+        working-directory: public/philosophy-common-room
+        run: |
+          for page in submit vote bookshelf quotes admin semantic-search voting-analysis; do
+            mkdir -p "$page"
+            cp index.html "$page/index.html"
+          done
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

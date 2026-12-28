@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Philosophy Common Room</title>
+  <meta property="og:title" content="Philosophy Common Room">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://bookclub.dj-seymour.workers.dev/album-bookclub-thumb.jpg">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="https://bookclub.dj-seymour.workers.dev/favicon.svg">
+  <link rel="apple-touch-icon" href="https://bookclub.dj-seymour.workers.dev/apple-touch-icon.png">
+  <link rel="preconnect" href="https://bookclub.dj-seymour.workers.dev" crossorigin>
+</head>
+<body>
+  <div id="root">
+    <p id="status" role="status">Loading Philosophy Common Room…</p>
+    <noscript>Please enable JavaScript to use Philosophy Common Room.</noscript>
+  </div>
+  <script type="module">
+    // Follow the Worker’s current Vite build without pinning its hashed assets.
+    const host = "https://bookclub.dj-seymour.workers.dev/";
+    try {
+      const response = await fetch(host + "common-room.json", { cache: "no-cache" });
+      if (!response.ok) throw new Error("Missing Common Room manifest");
+      const entry = (await response.json())["index.html"];
+      for (const file of entry.css) {
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = host + file;
+        document.head.append(link);
+      }
+      await import(host + entry.file);
+    } catch (error) {
+      console.error(error);
+      document.getElementById("status").textContent =
+        "Philosophy Common Room couldn’t load. Please refresh to try again.";
+    }
+  </script>
+</body>
+</html>
