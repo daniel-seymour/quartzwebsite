@@ -1,0 +1,1 @@
+function e(e,t){let n=e||``,r=t||``,i=n.lastIndexOf(` by `);if(i>0){let e=n.substring(i+4).trim();e&&(n=n.substring(0,i).trim(),r||=e)}return{displayTitle:n,displayAuthor:r}}export{e as t};

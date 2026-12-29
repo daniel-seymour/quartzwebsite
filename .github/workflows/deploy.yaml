@@ -40,6 +40,21 @@ jobs:
       - name: Build site
         run: hugo --minify
 
+      # Use the same ONNX runtime as the deployed book search client.
+      - name: Install the Common Room search runtime
+        working-directory: public/philosophy-common-room
+        run: |
+          mkdir -p wasm
+          curl -fsSL --retry 3 https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.14.0.tgz -o "$RUNNER_TEMP/onnx.tgz"
+          tar -xzf "$RUNNER_TEMP/onnx.tgz" -C wasm --strip-components=2 --wildcards 'package/dist/ort-wasm*.wasm'
+          cd wasm
+          sha256sum --check <<'HASHES'
+          ac23f2f3cbd519a65a0796f7c79eb34ead4c1f6f31eb06e14ed8a9579d697ef6  ort-wasm-simd-threaded.wasm
+          9bd07bababc65f53d061f457233eeae501be7ceb8a2adb9eef52d87fe776d865  ort-wasm-simd.wasm
+          2ee2f715093aaacc0344bfb1610313eb49a3474e8afde5e4635f30ddfc7615c8  ort-wasm-threaded.wasm
+          bbdcb6b3c7d294577d806077630460be4e13ca35a345acb5e81188e9649fa74a  ort-wasm.wasm
+          HASHES
+
       - name: Serve direct links to the Common Room
         working-directory: public/philosophy-common-room
         run: |
